@@ -292,6 +292,42 @@ function renderRing(t,dt) {
 }
 
 const tavola=$('#tavola'),story=$('#story'),floating=$('.floating');
+// Native snapping handles touch and keyboard. Turn even a short mouse-wheel
+// notch into one step, and absorb the remaining momentum of a trackpad flick.
+let lastWheel=-Infinity, wheelDistance=0, stepped=false;
+window.addEventListener('wheel',e=>{
+  if(panel.open || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey ||
+     !e.cancelable || Math.abs(e.deltaX)>=Math.abs(e.deltaY)) return;
+  if(e.timeStamp-lastWheel>180){
+    stepped=false;
+    wheelDistance=0;
+  }
+  lastWheel=e.timeStamp;
+  if(stepped){
+    e.preventDefault();
+    return;
+  }
+  const current=features.findIndex(({section})=>Math.abs(section.getBoundingClientRect().top)<2);
+  const direction=Math.sign(e.deltaY);
+  let next;
+  if(current>=0){
+    next=features[current+direction]?.section || (direction<0 ? $('.intro') : story);
+  }else{
+    // Enter the menu from either end without skipping the first or last dish.
+    const intro=$('.intro').getBoundingClientRect();
+    if(direction>0 && intro.top<2 && intro.bottom>0 && intro.bottom<=innerHeight+2){
+      next=features[0].section;
+    }else if(direction<0 && Math.abs(story.getBoundingClientRect().top)<2){
+      next=features[features.length-1].section;
+    }else return;
+  }
+  e.preventDefault();
+  wheelDistance+=e.deltaY*(e.deltaMode===0?1:40);
+  if(wheelDistance*direction<12) return;
+  stepped=true;
+  next.scrollIntoView({block:'start',behavior:reduce.matches?'instant':'smooth'});
+},{passive:false});
+
 let scrollDirty=true;
 function renderScroll(){
   const view=innerHeight;
