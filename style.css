@@ -160,6 +160,11 @@ button.continue:not(.pill){width:100%;margin-top:18px;font-size:14px;text-decora
 dialog label{display:grid;gap:6px;margin-top:14px;font-weight:700;font-size:14px}
 input,select{padding:10px 14px;border:1px solid #29171250;background:transparent;border-radius:12px;width:100%;font-size:16px;min-height:44px}
 [role=alert]{color:var(--red)}
+/* Keep the foreground garnish clear of the caption as the pointer moves. */
+@media(min-width:1021px) and (min-aspect-ratio:6/5){
+ .caption{max-width:21.4vw}
+ .air .f4{left:31%;top:66%;width:5.1vw}
+}
 @media(min-width:761px) and (max-aspect-ratio:6/5){
  .hero{--pie:50vw;--center:52%;--rim:68%}
  .headline{top:17%;height:20%}
@@ -182,7 +187,7 @@ input,select{padding:10px 14px;border:1px solid #29171250;background:transparent
 }
 @media(min-width:761px) and (max-width:1020px){
  .caption{max-width:32vw}
- .f4{left:34%;width:5vw}
+ .air .f4{display:none}
  .f3{left:68%}
  .buy{max-width:30vw}
  .controls{gap:10px}
