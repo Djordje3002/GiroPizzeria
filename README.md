@@ -1,12 +1,20 @@
-<div align="center">
-  <a href="https://djordje3002.github.io/GiroPizzeria/"><img src="slice.svg" width="66" alt="Giro pizza slice"></a>
-  <h1>Giro Pizzeria</h1>
-  <p><strong>Six wood-fired pizzas. One spinning menu.</strong></p>
-  <p><a href="https://djordje3002.github.io/GiroPizzeria/"><strong>Visit the live site ↗</strong></a> &nbsp; · &nbsp; <a href="#motion-design">Motion design</a> &nbsp; · &nbsp; <a href="#run-locally">Run locally</a></p>
-  <a href="https://djordje3002.github.io/GiroPizzeria/"><img src="forno.webp" width="100%" alt="A margherita baking beside the flames in Giro’s brick oven"></a>
-</div>
+<p align="center"><a href="https://djordje3002.github.io/GiroPizzeria/"><img src="slice.svg" width="66" alt="Giro pizza slice"></a></p>
 
-Giro is a fictional pizzeria in Naples. The name means “turn” in Italian. Drag a pizza into the center and the whole scene changes with it, from the lettering behind the crust to the ingredients that fly across the screen.
+<h1 align="center">Giro Pizzeria</h1>
+
+<p align="center">Drag a pizza into the centre and watch the lettering, colours and ingredients change with the recipe.</p>
+
+<p align="center"><a href="https://djordje3002.github.io/GiroPizzeria/"><strong>Spin the menu ↗</strong></a> &nbsp; · &nbsp; JavaScript · SVG · Touch gestures</p>
+
+<a href="https://djordje3002.github.io/GiroPizzeria/"><img src="forno.webp" width="100%" alt="A margherita baking beside the flames in Giro’s brick oven"></a>
+
+<a href="#motion-design">Motion design</a> &nbsp; · &nbsp; <a href="#run-locally">Run locally</a>
+
+## Try a slow drag and a quick flick
+
+Start on [Diavola](https://djordje3002.github.io/GiroPizzeria/#diavola). Drag slowly to see each pizza change size as it follows an ellipse, then flick and release. The speed of your gesture helps decide which recipe lands in front.
+
+Giro is a fictional pizzeria in Naples. The name means “turn” in Italian.
 
 This is a front-end portfolio project. The menu, prices, opening hours and location are illustrative. The bag and reservation preview run locally and never send an order, collect payment or reserve a real table.
 
@@ -77,3 +85,5 @@ GitHub Pages serves the root directory of the `main` branch. All runtime assets 
 ---
 
 Built by [Djordje3002](https://github.com/Djordje3002). The food and oven imagery was generated for this project and optimized as WebP. The wordmark, slice icon and display letters are original SVG artwork.
+
+[Spin the menu ↗](https://djordje3002.github.io/GiroPizzeria/) · [More interactive projects](https://github.com/Djordje3002#03--creative-development--3d)
