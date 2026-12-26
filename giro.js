@@ -124,16 +124,15 @@ let playing=!reduce.matches, deadline=performance.now()+6900;
 let pointerX=0,pointerY=0,dx=0,dy=0;
 function show(index,dir) {
   if(index===active) return;
-  const initial=active===-1;
+  const initial=active===-1, previous=menu[active];
   active=index;
   const p=menu[index];
   const layer=document.createElement('div');
   paint(layer,p);
   $('.wash').replaceChildren(layer);
   if(!initial) {
-    const old=menu[mod(index-dir)];
     // Preserve the previous background below the transition.
-    paint($('.wash'),old);
+    paint($('.wash'),previous);
     animate(layer,[{opacity:0},{opacity:1}],{duration:550});
   }
   paint(hero,p);
@@ -204,7 +203,7 @@ stage.addEventListener('pointermove',e=>{
     stage.setPointerCapture(e.pointerId);
     stage.classList.add('dragging');
   }
-  const step=innerWidth*(mobile.matches?.56:.29);
+  const step=innerWidth*(mobile.matches ? .56 : .29);
   drag.v=(drag.previous-e.clientX)/Math.max(8,e.timeStamp-drag.t)/step;
   drag.previous=e.clientX;
   drag.t=e.timeStamp;
@@ -239,8 +238,9 @@ document.addEventListener('click',e=>{ if(!burger.contains(e.target)) toggleNav(
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') toggleNav(false); });
 
 // Project a rotating ring into the hero. A phase of one places the next dish at center.
+let ringChanged=true;
 function renderRing(t,dt) {
-  if(playing && t>deadline && !drag && !panel.open && scrollY<innerHeight*.15 && !hero.querySelector('button:focus-visible')){
+  if(playing && t>deadline && !drag && !panel.open && scrollY<innerHeight*.15 && (document.activeElement===auto || !hero.querySelector('button:focus-visible'))){
     target++;
     deadline=t+5700;
   }
@@ -248,15 +248,23 @@ function renderRing(t,dt) {
     position+=(target-position)*(reduce.matches?1:1-Math.exp(-dt/152));
     if(Math.abs(target-position)<.0005) position=target;
   }
+  const moved=ringChanged || drag?.started || position!==lastPosition;
+  ringChanged=false;
+  lastPosition=position;
   const direction=Math.sign(target-position)||Math.sign(drag?.v)||1;
   show(mod(Math.round(position)),direction);
   const small=mobile.matches;
-  const w=hero.clientWidth,h=hero.clientHeight;
+  const w=moved?hero.clientWidth:0, h=moved?hero.clientHeight:0;
   const time=reduce.matches?0:t/1000;
   dx+=((reduce.matches?0:pointerX)-dx)*.075;
   dy+=((reduce.matches?0:pointerY)-dy)*.075;
   plates.forEach((node,i)=>{
     const phase=mod(i-position+3)-3;
+    const spin='rotate('+(phase*72+(time ? Math.sin(time*.32+i)*3.3 : 0))+'deg)';
+    if(!moved){
+      if(!reduce.matches && node.style.visibility==='visible') node.firstChild.style.transform=spin;
+      return;
+    }
     const a=phase*Math.PI/3,depth=Math.cos(a);
     const opacity=Math.max(0,Math.min(1,(depth-.05)*3));
     if(!opacity){
@@ -265,15 +273,15 @@ function renderRing(t,dt) {
     }
     node.style.visibility='visible';
     const factor=.08+.92*depth;
-    const x=Math.sin(a)*w*(small?.534:.348);
-    const y=(depth-1)*h*(small?.14:.165);
-    const tilt=small?.87:.79;
+    const x=Math.sin(a)*w*(small ? .534 : .348);
+    const y=(depth-1)*h*(small ? .14 : .165);
+    const tilt=small ? .87 : .79;
     node.style.transform='translate(-50%,-50%) translate3d('+x+'px,'+y+'px,0) rotate('+(-Math.sin(a)*13)+'deg) scale('+factor+','+factor*tilt+')';
     node.style.opacity=opacity;
     node.style.zIndex=Math.round(depth*100);
     const side=Math.abs(phase)>.5;
     if(node.hasAttribute('data-side')!==side) node.toggleAttribute('data-side',side);
-    node.firstChild.style.transform='rotate('+(phase*72+(time?Math.sin(time*.32+i)*3.3:0))+'deg)';
+    node.firstChild.style.transform=spin;
   });
   air.forEach((el,j)=>{
     const amp=j%3*11+16;
@@ -293,7 +301,7 @@ function renderScroll(){
     const rect=section.getBoundingClientRect();
     if(rect.top>view+80 || rect.bottom< -80) continue;
     const progress=reduce.matches?0:(rect.top+rect.height/2-view/2)/view;
-    const dir=section.offsetTop && section.matches(':nth-child(even)')?1:-1;
+    const dir=section.matches(':nth-child(even)')?1:-1;
     const entry=Math.max(0,Math.abs(progress)-.16);
     art.style.transform='translate3d('+dir*entry*12+'vw,'+progress*6+'vh,0) scale('+(1-entry*.26)+')';
     pizza.style.transform='rotate('+progress*dir*120+'deg)';
@@ -321,18 +329,21 @@ function renderTable(t) {
     el.style.zIndex=String(10+Math.round(5*depth));
   });
 }
-let last=0,tableTime=0;
+let last=0,tableTime=0,lastPosition=NaN;
 function frame(t){
+  requestAnimationFrame(frame);
+  if(panel.open || document.hidden) return;
+  // Keep full refresh while moving, cap the cost of slow idle movement.
+  if(!scrollDirty && !drag && position===target && t-last<30) return;
   const dt=Math.max(0,Math.min(64,t-last));
   last=t;
   if(scrollY<hero.offsetHeight+20)renderRing(t,dt);
   if(scrollDirty)renderScroll();
   renderTable(dt);
-  requestAnimationFrame(frame);
 }
 window.addEventListener('scroll',()=>scrollDirty=true,{passive:true});
-window.addEventListener('resize',()=>scrollDirty=true);
-reduce.addEventListener('change',()=>{setPlaying(!reduce.matches);scrollDirty=true;});
+window.addEventListener('resize',()=>{scrollDirty=true;ringChanged=true;});
+reduce.addEventListener('change',()=>{setPlaying(!reduce.matches);scrollDirty=true;ringChanged=true;});
 document.addEventListener('visibilitychange',()=>deadline=performance.now()+6000);
 setPlaying(!reduce.matches);
 renderRing(0,0);
